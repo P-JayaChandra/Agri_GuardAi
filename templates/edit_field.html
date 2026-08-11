@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Crop Details' if action == 'edit' else 'Add New Field' }} - AgriGuard AI{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="card border-0 rounded-4 shadow-sm p-4">
+                <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+                    <div>
+                        <h2 class="fw-bold mb-1">
+                            🌱 {{ 'Edit Crop & Field Details' if action == 'edit' else 'Add New Field / Crop' }}
+                        </h2>
+                        <p class="text-muted mb-0">Update agronomic signals for accurate risk engine calculation</p>
+                    </div>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary rounded-pill">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back
+                    </a>
+                </div>
+
+                <form method="POST" action="{{ url_for('edit_field', field_id=field.id) if action == 'edit' else url_for('add_field') }}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Field Name</label>
+                            <input type="text" name="field_name" class="form-control" value="{{ field.field_name if field else 'East River Bank Field' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Crop Name</label>
+                            <select name="crop_name" class="form-select">
+                                <option value="Rice" {% if field and field.crop_name == 'Rice' %}selected{% endif %}>🌾 Rice</option>
+                                <option value="Cotton" {% if field and field.crop_name == 'Cotton' %}selected{% endif %}>🌱 Cotton</option>
+                                <option value="Chilli" {% if field and field.crop_name == 'Chilli' %}selected{% endif %}>🌶️ Chilli</option>
+                                <option value="Maize" {% if field and field.crop_name == 'Maize' %}selected{% endif %}>🌽 Maize</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Crop Variety</label>
+                            <input type="text" name="variety" class="form-control" value="{{ field.variety if field else 'BPT-5204' }}" placeholder="e.g. BPT-5204" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Field Size (Acres)</label>
+                            <input type="number" step="0.1" name="field_size_acres" class="form-control" value="{{ field.field_size_acres if field else 2.5 }}" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Growth Stage</label>
+                            <select name="growth_stage" class="form-select">
+                                <option value="Seedling" {% if field and field.growth_stage == 'Seedling' %}selected{% endif %}>Seedling</option>
+                                <option value="Tillering" {% if field and field.growth_stage == 'Tillering' %}selected{% endif %}>Tillering</option>
+                                <option value="Panicle Initiation" {% if field and field.growth_stage == 'Panicle Initiation' %}selected{% endif %}>Panicle Initiation</option>
+                                <option value="Flowering" {% if field and field.growth_stage == 'Flowering' %}selected{% endif %}>Flowering</option>
+                                <option value="Grain Filling" {% if field and field.growth_stage == 'Grain Filling' %}selected{% endif %}>Grain Filling</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Sowing Date</label>
+                            <input type="text" name="sowing_date" class="form-control" value="{{ field.sowing_date if field else '15 July 2026' }}" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Location / District</label>
+                            <input type="text" name="location" class="form-control" value="{{ field.location if field else 'Vijayawada' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Irrigation Method</label>
+                            <select name="irrigation" class="form-select">
+                                <option value="Borewell" {% if field and field.irrigation == 'Borewell' %}selected{% endif %}>Borewell</option>
+                                <option value="Canal Water" {% if field and field.irrigation == 'Canal Water' %}selected{% endif %}>Canal Water</option>
+                                <option value="Drip Irrigation" {% if field and field.irrigation == 'Drip Irrigation' %}selected{% endif %}>Drip Irrigation</option>
+                                <option value="Rainfed" {% if field and field.irrigation == 'Rainfed' %}selected{% endif %}>Rainfed</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Soil Type</label>
+                            <select name="soil_type" class="form-select">
+                                <option value="Clay Loam" {% if field and field.soil_type == 'Clay Loam' %}selected{% endif %}>Clay Loam</option>
+                                <option value="Black Cotton Soil" {% if field and field.soil_type == 'Black Cotton Soil' %}selected{% endif %}>Black Cotton Soil</option>
+                                <option value="Red Sandy Soil" {% if field and field.soil_type == 'Red Sandy Soil' %}selected{% endif %}>Red Sandy Soil</option>
+                                <option value="Alluvial Soil" {% if field and field.soil_type == 'Alluvial Soil' %}selected{% endif %}>Alluvial Soil</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Crop Season</label>
+                            <select name="season" class="form-select">
+                                <option value="Kharif" {% if field and field.season == 'Kharif' %}selected{% endif %}>Kharif (Monsoon)</option>
+                                <option value="Rabi" {% if field and field.season == 'Rabi' %}selected{% endif %}>Rabi (Winter)</option>
+                                <option value="Zaid" {% if field and field.season == 'Zaid' %}selected{% endif %}>Zaid (Summer)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex gap-3">
+                        <button type="submit" class="btn btn-success btn-lg rounded-pill px-5 fw-bold shadow-sm">
+                            Save Field Details
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg rounded-pill px-4">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

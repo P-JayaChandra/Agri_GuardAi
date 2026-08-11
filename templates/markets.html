@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Current Market Prices & Livelihood Intelligence - AgriGuard AI{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">💰 CURRENT MARKET PRICES & LIVELIHOOD INTELLIGENCE</h2>
+            <p class="text-muted mb-0">Compare market prices from nearby mandis to maximize net crop income.</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-success rounded-pill fw-semibold mt-2 mt-md-0">
+            <i class="fa-solid fa-arrow-left me-1"></i> Return to Dashboard
+        </a>
+    </div>
+
+    <!-- Interactive Produce Input Form -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white p-4 mb-4 border-start border-4 border-success">
+        <form method="GET" action="{{ url_for('markets_page') }}" class="row align-items-center g-3">
+            <div class="col-md-5">
+                <label class="form-label fw-bold text-dark">Harvest Produce Quantity (Quintals)</label>
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text bg-success-subtle text-success fw-bold">🌾 {{ crop_name }}</span>
+                    <input type="number" name="produce" class="form-control fw-bold" value="{{ produce_qty }}" min="1" max="1000" required>
+                    <span class="input-group-text bg-light text-muted">Quintals</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label text-muted small d-block">Recalculate Profit Delta</label>
+                <button type="submit" class="btn btn-success btn-lg rounded-pill px-4 fw-bold shadow-sm w-100">
+                    <i class="fa-solid fa-calculator me-1"></i> Calculate Livelihood Profit
+                </button>
+            </div>
+            <div class="col-md-3 text-md-end">
+                <small class="text-muted d-block">Data Snapshot:</small>
+                <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-semibold">
+                    📍 Nearby Mandis &bull; 🔄 Updated Today
+                </span>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table & Best Price Grid -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card border-0 rounded-4 shadow-sm bg-white p-4 h-100">
+                <h4 class="fw-bold text-dark mb-3">📍 Regional Mandi Price Comparison ({{ crop_name }})</h4>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 border">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" class="py-3">Market</th>
+                                <th scope="col" class="py-3">Distance</th>
+                                <th scope="col" class="py-3">Price / Quintal</th>
+                                <th scope="col" class="py-3">Estimated Revenue ({{ produce_qty }} q)</th>
+                                <th scope="col" class="py-3">Trend</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in market_prices %}
+                                <tr class="{% if m.is_best %}table-success fw-bold{% endif %}">
+                                    <td class="py-3">
+                                        <span class="fs-5 me-1">📍</span> {{ m.market_name }}
+                                        {% if m.is_best %}
+                                            <span class="badge bg-success ms-1">BEST PRICE 🏆</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ m.distance_km }} km</td>
+                                    <td class="fs-5 fw-bold text-dark">₹{{ "{:,}".format(m.price_per_quintal) }}</td>
+                                    <td class="fw-extrabold text-success">₹{{ "{:,}".format(m.price_per_quintal * produce_qty) }}</td>
+                                    <td>
+                                        {% if '+' in m.trend %}
+                                            <span class="text-success fw-bold">📈 {{ m.trend }}</span>
+                                        {% elif '-' in m.trend %}
+                                            <span class="text-danger fw-bold">📉 {{ m.trend }}</span>
+                                        {% else %}
+                                            <span class="text-secondary fw-bold">➡️ {{ m.trend }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 rounded-4 shadow-sm bg-success text-white p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="fs-1 d-block mb-2">🏆</span>
+                    <small class="text-uppercase fw-bold text-warning d-block">BEST MARKET RECOMMENDATION</small>
+                    <h3 class="fw-extrabold mb-1">{{ best_market.market_name if best_market else 'Tenali' }} Market</h3>
+                    <div class="fs-1 fw-extrabold text-white my-2">
+                        ₹{{ "{:,}".format(best_market.price_per_quintal if best_market else 2520) }}
+                        <span class="fs-6 fw-normal">/ Quintal</span>
+                    </div>
+                    <p class="fs-5 text-warning fw-bold mb-3">
+                        "₹{{ livelihood.price_diff_per_quintal }} more per quintal than local Vijayawada market"
+                    </p>
+                </div>
+
+                <div class="bg-white bg-opacity-10 p-3 rounded-3 border border-white border-opacity-25 mt-3">
+                    <small class="text-white-50 d-block">Distance from Vijayawada:</small>
+                    <span class="fw-bold text-white fs-5">45 km via Highway</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIVELIHOOD PROFIT DELTA CARD -->
+    <div class="card border-0 rounded-4 shadow-sm bg-white p-4 mb-4">
+        <h3 class="fw-bold text-dark mb-3">💡 FARMER LIVELIHOOD GAIN ANALYSIS</h3>
+        
+        <div class="row align-items-center g-4">
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">Local Market (Vijayawada):</span>
+                        <span class="fw-bold text-dark">₹{{ "{:,}".format(livelihood.base_price) }} × {{ produce_qty }} q = ₹{{ "{:,}".format(livelihood.base_total) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between p-2 bg-success-subtle rounded-2">
+                        <span class="text-success fw-bold">Best Market (Tenali):</span>
+                        <span class="fw-extrabold text-success">₹{{ "{:,}".format(livelihood.best_price) }} × {{ produce_qty }} q = ₹{{ "{:,}".format(livelihood.best_total) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="alert alert-success border-0 rounded-4 p-4">
+                    <small class="text-uppercase fw-bold text-success d-block mb-1">Potential Extra Income</small>
+                    <h2 class="display-5 fw-extrabold text-success mb-2">₹{{ "{:,}".format(livelihood.potential_extra_income) }}</h2>
+                    <p class="fs-5 fw-semibold text-dark mb-2">
+                        💡 "You could potentially earn ₹{{ "{:,}".format(livelihood.potential_extra_income) }} more at the higher-price market, before transport and other selling costs."
+                    </p>
+                    <small class="text-muted d-block">
+                        {{ livelihood.disclaimer }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

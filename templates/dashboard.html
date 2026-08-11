@@ -1,0 +1,1546 @@
+{% extends "base.html" %}
+
+{% block title %}
+Farmer Dashboard - AgriGuard AI
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container my-2">
+
+
+<!-- ================= GREETING ================= -->
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center bg-white p-4 rounded-4 shadow-sm mb-4 border-start border-4 border-success">
+
+    <div>
+
+        <h1
+            class="display-6 fw-bold text-dark mb-1"
+            data-i18n="good_morning"
+        >
+            Good Morning, Farmer 👋
+        </h1>
+
+        <p
+            class="text-secondary mb-0 fs-5"
+            data-i18n="field_status"
+        >
+            Here's your field status today
+        </p>
+
+    </div>
+
+
+    <div class="mt-3 mt-md-0 d-flex gap-2">
+
+        <a
+            href="{{ url_for('add_field') }}"
+            class="btn btn-outline-success rounded-pill fw-semibold"
+        >
+
+            <i class="fa-solid fa-plus me-1"></i>
+
+            <span data-i18n="add_new_field">
+                Add New Field
+            </span>
+
+        </a>
+
+
+        {% if fields and fields|length > 1 %}
+
+        <div class="dropdown">
+
+            <button
+                class="btn btn-success dropdown-toggle rounded-pill fw-semibold"
+                type="button"
+                data-bs-toggle="dropdown"
+            >
+
+                🌾
+
+                <span data-i18n="switch_field">
+                    Switch Field
+                </span>
+
+                ({{ active_field.field_name if active_field else 'Default' }})
+
+            </button>
+
+
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+
+                {% for f in fields %}
+
+                <li>
+
+                    <a
+                        class="dropdown-item {% if active_field and active_field.id == f.id %}active{% endif %}"
+                        href="{{ url_for('dashboard', field_id=f.id) }}"
+                    >
+
+                        🌾 {{ f.field_name }}
+
+                        ({{ f.crop_name }} - {{ f.location }})
+
+                    </a>
+
+                </li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- ================= CROP DETAILS ================= -->
+
+<div class="card border-0 rounded-4 shadow-sm mb-4 bg-white overflow-hidden">
+
+    <div class="card-header bg-success text-white py-3 px-4 d-flex justify-content-between align-items-center">
+
+        <h3
+            class="mb-0 fw-bold fs-4"
+            data-i18n="crop_details"
+        >
+            🌱 CROP DETAILS
+        </h3>
+
+
+        {% if active_field %}
+
+        <a
+            href="{{ url_for('edit_field', field_id=active_field.id) }}"
+            class="btn btn-light btn-sm rounded-pill fw-bold text-success px-3"
+        >
+
+            <i class="fa-solid fa-pen-to-square me-1"></i>
+
+            <span data-i18n="edit_crop_details">
+                Edit Crop Details
+            </span>
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="card-body p-4">
+
+        {% if active_field %}
+
+        <div class="row g-3 text-start">
+
+
+            <!-- CROP -->
+
+            <div class="col-6 col-md-4 col-lg-3">
+
+                <div class="p-3 bg-light rounded-3">
+
+                    <span
+                        class="text-muted d-block small"
+                        data-i18n="crop"
+                    >
+                        Crop
+                    </span>
+
+                    <span class="fw-bold text-dark fs-5">
+                        🌾 {{ active_field.crop_name }}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- VARIETY -->
+
+            <div class="col-6 col-md-4 col-lg-3">
+
+                <div class="p-3 bg-light rounded-3">
+
+                    <span
+                        class="text-muted d-block small"
+                        data-i18n="variety"
+                    >
+                        Variety
+                    </span>
+
+                    <span class="fw-bold text-dark fs-5">
+                        {{ active_field.variety }}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- FIELD SIZE -->
+
+            <div class="col-6 col-md-4 col-lg-3">
+
+                <div class="p-3 bg-light rounded-3">
+
+                    <span
+                        class="text-muted d-block small"
+                        data-i18n="field_size"
+                    >
+                        Field Size
+                    </span>
+
+                    <span class="fw-bold text-dark fs-5">
+                        {{ active_field.field_size_acres }}
+                        <span data-i18n="acres">Acres</span>
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- GROWTH -->
+
+            <div class="col-6 col-md-4 col-lg-3">
+
+                <div class="p-3 bg-light rounded-3">
+
+                    <span
+                        class="text-muted d-block small"
+                        data-i18n="growth_stage"
+                    >
+                        Growth Stage
+                    </span>
+
+                    <span class="fw-bold text-success fs-5">
+                        {{ active_field.growth_stage }}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- SOWING -->
+
+            <div class="col-6 col-md-4 col-lg-3">
+
+                <div class="p-3 bg-light rounded-3">
+
+                    <span
+                        class="text-muted d-block small"
+                        data-i18n="sowing_date"
+                    >
+                        Sowing Date
+                    </span>
+
+                    <span class="fw-semibold text-dark fs-6">
+                        {{ active_field.sowing_date }}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- LOCATION -->
+
+            <div class="col-6 col-md-4 col-lg-3">
+
+                <div class="p-3 bg-light rounded-3">
+
+                    <span
+                        class="text-muted d-block small"
+                        data-i18n="location"
+                    >
+                        Location
+                    </span>
+
+                    <span class="fw-semibold text-dark fs-6">
+                        📍 {{ active_field.location }}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- IRRIGATION -->
+
+            <div class="col-6 col-md-4 col-lg-3">
+
+                <div class="p-3 bg-light rounded-3">
+
+                    <span
+                        class="text-muted d-block small"
+                        data-i18n="irrigation"
+                    >
+                        Irrigation
+                    </span>
+
+                    <span class="fw-semibold text-dark fs-6">
+                        💧 {{ active_field.irrigation }}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- SOIL -->
+
+            <div class="col-6 col-md-4 col-lg-3">
+
+                <div class="p-3 bg-light rounded-3">
+
+                    <span
+                        class="text-muted d-block small"
+                        data-i18n="soil_type"
+                    >
+                        Soil Type & Season
+                    </span>
+
+                    <span class="fw-semibold text-dark fs-6">
+                        ⛰️
+                        {{ active_field.soil_type }}
+                        ({{ active_field.season }})
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <p
+            class="text-muted"
+            data-i18n="no_crop_details"
+        >
+            No crop details registered. Click "Add New Field" to begin.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- ================= FIELD STATUS ================= -->
+
+<div class="row g-3 mb-4">
+
+
+<!-- CROP HEALTH -->
+
+<div class="col-6 col-md-3">
+
+<div class="card status-card h-100 border-0 rounded-4 shadow-sm p-3 bg-white text-center">
+
+    <div class="fs-1 mb-1">🌱</div>
+
+    <div
+        class="text-muted small fw-bold"
+        data-i18n="crop_health"
+    >
+        CROP HEALTH
+    </div>
+
+    <div class="fs-2 fw-bold text-success my-1">
+        78/100
+    </div>
+
+    <div>
+
+        <span
+            class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-bold"
+            data-i18n="healthy"
+        >
+            Healthy
+        </span>
+
+    </div>
+
+</div>
+
+</div>
+
+
+<!-- CLIMATE -->
+
+<div class="col-6 col-md-3">
+
+<div class="card status-card h-100 border-0 rounded-4 shadow-sm p-3 bg-white text-center">
+
+    <div class="fs-1 mb-1">🌦️</div>
+
+    <div
+        class="text-muted small fw-bold"
+        data-i18n="climate"
+    >
+        CLIMATE
+    </div>
+
+    <div class="fs-2 fw-bold text-dark my-1">
+        {{ weather.temperature_celsius }}°C
+    </div>
+
+    <div class="small text-secondary">
+
+        <span data-i18n="humidity">
+            Humidity
+        </span>:
+
+        <strong>
+            {{ weather.humidity_percent }}%
+        </strong>
+
+    </div>
+
+</div>
+
+</div>
+
+
+<!-- SOIL -->
+
+<div class="col-6 col-md-3">
+
+<div class="card status-card h-100 border-0 rounded-4 shadow-sm p-3 bg-white text-center">
+
+    <div class="fs-1 mb-1">💧</div>
+
+    <div
+        class="text-muted small fw-bold"
+        data-i18n="soil"
+    >
+        SOIL
+    </div>
+
+    <div class="fs-2 fw-bold text-primary my-1">
+        {{ weather.soil_status }}
+    </div>
+
+    <div class="small text-secondary">
+
+        <span data-i18n="condition">
+            Condition
+        </span>:
+
+        <strong>
+            {{ weather.soil_condition }}
+        </strong>
+
+    </div>
+
+</div>
+
+</div>
+
+
+<!-- RISK -->
+
+<div class="col-6 col-md-3">
+
+<div class="card status-card h-100 border-0 rounded-4 shadow-sm p-3 bg-white text-center border-start border-4 border-warning">
+
+    <div class="fs-1 mb-1">⚠️</div>
+
+    <div
+        class="text-muted small fw-bold"
+        data-i18n="risk"
+    >
+        RISK
+    </div>
+
+    <div class="fs-2 fw-bold text-warning my-1">
+
+        <span data-i18n="medium">
+            Medium
+        </span>
+
+        {{ risk.indicator_emoji }}
+
+    </div>
+
+    <div>
+
+        <span class="badge bg-warning-subtle text-dark px-3 py-1 rounded-pill fw-bold">
+
+            <span data-i18n="score">
+                Score
+            </span>:
+
+            {{ risk.overall_score }}
+
+        </span>
+
+    </div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================= SMART ALERT ================= -->
+
+{% if alert %}
+
+<div class="card border-0 rounded-4 shadow-sm mb-4 bg-danger-subtle border-start border-5 border-danger">
+
+<div class="card-body p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+
+<div class="d-flex align-items-start gap-3">
+
+<div class="bg-danger text-white rounded-circle p-3 fs-3">
+    🚨
+</div>
+
+<div>
+
+<div class="d-flex align-items-center gap-2 mb-1">
+
+<h3 class="fw-bold text-danger mb-0 fs-4">
+    {{ alert.title }}
+</h3>
+
+<span class="badge bg-danger text-white px-3 py-1 rounded-pill fw-bold">
+
+<span data-i18n="risk_label">
+    Risk
+</span>:
+
+{{ alert.risk_level }} 🔴
+
+</span>
+
+<span class="badge bg-white text-dark border px-2 py-1 rounded-pill small">
+
+<span data-i18n="confidence">
+    Confidence
+</span>:
+
+{{ alert.confidence }}%
+
+</span>
+
+</div>
+
+<p class="fs-5 fw-semibold text-dark mb-0">
+    "{{ alert.message }}"
+</p>
+
+</div>
+
+</div>
+
+
+<div>
+
+<a
+    href="{{ url_for('view_action_plan', alert_id=alert.id) }}"
+    class="btn btn-danger btn-lg px-4 py-3 rounded-pill fw-bold"
+>
+
+<span data-i18n="view_action_plan">
+    View Action Plan
+</span>
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endif %}
+
+
+<!-- ================= FIELD SCAN + HEALTH HISTORY ================= -->
+
+<div class="row g-4 mb-4">
+
+
+<!-- FIELD SCAN -->
+
+<div class="col-lg-6">
+
+<div class="card border-0 rounded-4 shadow-sm h-100 bg-white p-4">
+
+<div class="d-flex align-items-center gap-2 mb-3">
+
+<span class="fs-3">📷</span>
+
+<h3
+    class="fw-bold mb-0 fs-4"
+    data-i18n="field_scan"
+>
+    FIELD SCAN
+</h3>
+
+</div>
+
+
+<p
+    class="text-secondary mb-3"
+    data-i18n="upload_crop"
+>
+    Upload crop image for AI analysis
+</p>
+
+
+<form
+    id="scanForm"
+    action="{{ url_for('upload_scan') }}"
+    method="POST"
+    enctype="multipart/form-data"
+>
+
+<input
+    type="hidden"
+    name="field_id"
+    value="{{ active_field.id if active_field else 1 }}"
+>
+
+
+<div
+    class="upload-dropzone p-4 text-center rounded-4 border-2 border-dashed border-success mb-3 bg-light"
+    id="dropzone"
+>
+
+<i class="fa-solid fa-cloud-arrow-up fs-1 text-success mb-2"></i>
+
+<p
+    class="fw-semibold text-dark mb-1"
+    data-i18n="drag_photo"
+>
+    Drag & drop crop photo here, or click to upload
+</p>
+
+<small
+    class="text-muted d-block mb-3"
+    data-i18n="supported_formats"
+>
+    Supports JPG, PNG, WEBP on Mobile Camera or Desktop
+</small>
+
+
+<input
+    type="file"
+    name="crop_image"
+    id="cropImageInput"
+    accept="image/*"
+    class="d-none"
+    required
+    onchange="previewScanImage(this)"
+>
+
+
+<button
+    type="button"
+    class="btn btn-outline-success rounded-pill px-4"
+    onclick="document.getElementById('cropImageInput').click()"
+>
+
+<i class="fa-solid fa-camera me-1"></i>
+
+<span data-i18n="choose_photo">
+    Choose / Take Photo
+</span>
+
+</button>
+
+
+<div
+    id="imagePreviewContainer"
+    class="mt-3 d-none"
+>
+
+<img
+    id="imagePreview"
+    src="#"
+    alt="Upload Preview"
+    class="img-fluid rounded-3 shadow-sm mb-2"
+    style="max-height:180px;"
+>
+
+<p
+    class="small text-success fw-bold mb-0"
+    id="fileNameLabel"
+></p>
+
+</div>
+
+</div>
+
+
+<button
+    type="submit"
+    class="btn btn-success btn-lg w-100 py-3 rounded-pill fw-bold fs-5"
+    id="btnScanSubmit"
+>
+
+<span data-i18n="scan_my_crop">
+    SCAN MY CROP
+</span>
+
+</button>
+
+</form>
+
+
+<div
+    id="scanLoadingState"
+    class="d-none text-center my-4 py-4"
+>
+
+<div
+    class="spinner-border text-success"
+    role="status"
+>
+</div>
+
+<h4
+    class="mt-3 fw-bold text-success"
+    data-i18n="analyzing_crop"
+>
+    Analyzing your crop...
+</h4>
+
+<p
+    class="text-muted small"
+    data-i18n="checking_crop"
+>
+    Checking disease probabilities, leaf spots & health indicators
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- HEALTH HISTORY -->
+
+<div class="col-lg-6">
+
+<div class="card border-0 rounded-4 shadow-sm h-100 bg-white p-4">
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+
+<div class="d-flex align-items-center gap-2">
+
+<span class="fs-3">📈</span>
+
+<h3
+    class="fw-bold mb-0 fs-4"
+    data-i18n="health_history"
+>
+    HEALTH HISTORY
+</h3>
+
+</div>
+
+
+<span
+    class="badge bg-light text-dark border rounded-pill"
+    data-i18n="last_7_days"
+>
+    Last 7 Days
+</span>
+
+</div>
+
+
+<div class="alert alert-warning border-0 rounded-3 p-3 mb-3">
+
+⚠️
+
+<span data-i18n="health_declined">
+    Field health declined by 21 points in the last 4 days.
+</span>
+
+</div>
+
+
+<div
+    class="chart-container"
+    style="position:relative;height:240px;"
+>
+
+<canvas id="healthHistoryChart"></canvas>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================= FARMER ASSIST ================= -->
+
+<div class="card border-0 rounded-4 shadow-sm mb-4 farmer-assist-card p-4 p-md-5 bg-gradient-success text-white">
+
+<div class="row align-items-center">
+
+<div class="col-lg-8 text-start">
+
+<div class="d-flex align-items-center gap-2 mb-2">
+
+<span class="fs-2">🌾</span>
+
+<h2
+    class="fw-bold text-white mb-0"
+    data-i18n="agri_guard"
+>
+    AgriGuard AI
+</h2>
+
+</div>
+
+
+<h3
+    class="fw-bold text-warning mb-3"
+    data-i18n="farmer_question"
+>
+    మీ పొలంలో ఏం జరుగుతోంది?
+</h3>
+
+
+<p
+    class="fs-5 text-white-50 mb-4"
+    data-i18n="voice_description"
+>
+    Speak your farm issues in Telugu or English. Voice assistant instantly translates field complaints into agronomic remedies.
+</p>
+
+
+<div class="mb-4">
+
+<button
+    class="btn btn-warning btn-lg px-5 py-3 rounded-pill fw-bold fs-4 shadow-lg text-dark"
+    id="btnTapToTalk"
+>
+
+<span>🎙️</span>
+
+<span data-i18n="tap_to_talk">
+    TAP TO TALK
+</span>
+
+</button>
+
+</div>
+
+
+<div class="row g-3">
+
+
+<div class="col-sm-6">
+
+<div class="bg-white bg-opacity-10 p-3 rounded-3 d-flex align-items-center gap-3">
+
+<span class="fs-2">📷</span>
+
+<div>
+
+<h5
+    class="fw-bold mb-1 text-white"
+    data-i18n="take_photo"
+>
+    TAKE PHOTO
+</h5>
+
+<small
+    class="text-white-50"
+    data-i18n="photo_description"
+>
+    Take a photo of your crop for quick AI scan.
+</small>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div class="col-sm-6">
+
+<div class="bg-white bg-opacity-10 p-3 rounded-3 d-flex align-items-center gap-3">
+
+<span class="fs-2">🚨</span>
+
+<div>
+
+<h5
+    class="fw-bold mb-1 text-white"
+    data-i18n="emergency_help"
+>
+    EMERGENCY HELP
+</h5>
+
+<small
+    class="text-white-50"
+    data-i18n="emergency_description"
+>
+    Need urgent assistance? Connect with an expert.
+</small>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div class="col-lg-4 text-center d-none d-lg-block">
+
+<div
+    class="voice-illustration p-4 rounded-circle bg-white bg-opacity-10 d-inline-flex align-items-center justify-content-center"
+    style="width:220px;height:220px;"
+>
+
+<i class="fa-solid fa-microphone-lines text-warning display-1"></i>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================= VOICE MODAL ================= -->
+
+<div
+    class="modal fade"
+    id="voiceModal"
+    tabindex="-1"
+>
+
+<div class="modal-dialog modal-dialog-centered">
+
+<div class="modal-content rounded-4 border-0 shadow-lg">
+
+<div class="modal-header bg-success text-white">
+
+<h5
+    class="modal-title fw-bold"
+    data-i18n="voice_assistant"
+>
+    🎙️ Telugu Voice Assistant
+</h5>
+
+<button
+    type="button"
+    class="btn-close btn-close-white"
+    data-bs-dismiss="modal"
+></button>
+
+</div>
+
+
+<div class="modal-body text-center p-4">
+
+<div id="voiceListeningState">
+
+<h4
+    class="fw-bold text-success"
+    data-i18n="listening"
+>
+    🎙️ Listening...
+</h4>
+
+<p class="text-muted">
+
+<span data-i18n="speak_example">
+    Speak in Telugu
+</span>
+
+</p>
+
+</div>
+
+
+<div
+    id="voiceTranscriptContainer"
+    class="bg-light p-3 rounded-3 mb-3 d-none"
+>
+
+<small
+    class="text-muted d-block fw-bold"
+    data-i18n="voice_input"
+>
+    Your Voice Input:
+</small>
+
+<p
+    class="fw-bold text-dark fs-5 mb-0"
+    id="userVoiceText"
+>
+    "..."
+</p>
+
+</div>
+
+
+<div
+    id="voiceResponseContainer"
+    class="alert alert-success border-0 rounded-3 p-3 text-start d-none"
+>
+
+<small
+    class="text-success fw-bold d-block mb-1"
+    data-i18n="ai_response"
+>
+    🤖 AI Response
+</small>
+
+<p
+    class="fs-5 fw-semibold text-dark mb-2"
+    id="aiVoiceResponse"
+>
+    "..."
+</p>
+
+
+<div class="d-flex flex-wrap gap-2">
+
+<button
+    type="button"
+    class="btn btn-success btn-sm rounded-pill px-3"
+    id="btnListenAudio"
+>
+    🔊 <span data-i18n="listen">Listen</span>
+</button>
+
+
+<a
+    href="{{ url_for('expert_dashboard') }}"
+    class="btn btn-outline-dark btn-sm rounded-pill px-3"
+>
+    👨‍🔬 <span data-i18n="ask_expert">Ask Expert</span>
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================= MARKET PRICES ================= -->
+
+<div class="card border-0 rounded-4 shadow-sm mb-4 bg-white p-4">
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+
+<div>
+
+<h3
+    class="fw-bold text-dark mb-1 fs-4"
+    data-i18n="market_prices_title"
+>
+    💰 CURRENT MARKET PRICES
+</h3>
+
+<p
+    class="text-muted mb-0"
+    data-i18n="market_description"
+>
+    Show current market prices from nearby markets and help compare prices.
+</p>
+
+</div>
+
+
+<div class="mt-2 mt-md-0">
+
+<span class="badge bg-light text-dark border px-3 py-2 rounded-pill">
+
+📍
+
+<span data-i18n="nearby_markets">
+    Nearby Markets
+</span>
+
+•
+
+<span data-i18n="updated_today">
+    Updated Today
+</span>
+
+</span>
+
+</div>
+
+</div>
+
+
+<div class="bg-success-subtle p-3 rounded-3 mb-3 d-flex align-items-center justify-content-between">
+
+<span class="fw-bold text-success fs-5">
+
+<span data-i18n="selected_crop">
+    Selected Crop
+</span>:
+
+🌾 {{ active_field.crop_name if active_field else 'Rice' }}
+
+</span>
+
+<small class="text-muted">
+
+<span data-i18n="price_unit">
+    Prices in ₹ / Quintal
+</span>
+
+</small>
+
+</div>
+
+
+<div class="table-responsive mb-4">
+
+<table class="table table-hover align-middle mb-0 border">
+
+<thead class="table-light">
+
+<tr>
+
+<th data-i18n="market">
+    Market
+</th>
+
+<th data-i18n="distance">
+    Distance
+</th>
+
+<th data-i18n="price">
+    Price
+</th>
+
+<th data-i18n="trend">
+    Trend
+</th>
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+{% for m in market_prices %}
+
+<tr class="{% if m.is_best %}table-success fw-bold{% endif %}">
+
+<td>
+
+📍 {{ m.market_name }}
+
+{% if m.is_best %}
+
+<span
+    class="badge bg-success ms-2"
+    data-i18n="best_price_badge"
+>
+    BEST PRICE 🏆
+</span>
+
+{% endif %}
+
+</td>
+
+
+<td>
+{{ m.distance_km }} km
+</td>
+
+
+<td class="fs-5 fw-bold">
+
+₹{{ "{:,}".format(m.price_per_quintal) }} / q
+
+</td>
+
+
+<td>
+
+{% if '+' in m.trend %}
+
+<span class="text-success fw-bold">
+📈 {{ m.trend }}
+</span>
+
+{% elif '-' in m.trend %}
+
+<span class="text-danger fw-bold">
+📉 {{ m.trend }}
+</span>
+
+{% else %}
+
+<span class="text-secondary fw-bold">
+➡️ {{ m.trend }}
+</span>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- BEST PRICE -->
+
+<div class="row align-items-center bg-light p-4 rounded-4 border g-3">
+
+<div class="col-md-6">
+
+<div class="d-flex align-items-center gap-3">
+
+<div class="fs-1">🏆</div>
+
+<div>
+
+<small
+    class="text-uppercase fw-bold text-success d-block"
+    data-i18n="best_price"
+>
+    BEST PRICE
+</small>
+
+
+<h4 class="fw-bold text-dark mb-0">
+
+{{ best_market.market_name if best_market else 'Tenali' }}
+Market
+
+</h4>
+
+
+<span class="fs-3 fw-bold text-success">
+
+₹{{ "{:,}".format(best_market.price_per_quintal if best_market else 2520) }}
+
+</span>
+
+<span class="small text-muted">
+/ Quintal
+</span>
+
+
+<p class="small text-success fw-bold mb-0">
+
+<span data-i18n="more_than_vijayawada">
+    ₹140 more than Vijayawada
+</span>
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div class="col-md-6 text-md-end">
+
+<a
+    href="{{ url_for('markets_page') }}"
+    class="btn btn-success rounded-pill px-4 py-2 fw-bold me-2"
+>
+
+<span data-i18n="compare_markets">
+    COMPARE MARKETS
+</span>
+
+</a>
+
+
+<a
+    href="{{ url_for('markets_page') }}"
+    class="btn btn-outline-dark rounded-pill px-4 py-2 fw-bold"
+>
+
+<span data-i18n="view_all_prices">
+    VIEW ALL PRICES
+</span>
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ================= LIVELIHOOD ================= -->
+
+<div class="card border-0 rounded-4 shadow-sm mb-5 bg-white p-4 border-start border-5 border-success">
+
+<h3
+    class="fw-bold text-dark mb-3 fs-4"
+    data-i18n="livelihood"
+>
+    💡 SMART LIVELIHOOD CALCULATOR
+</h3>
+
+
+<div class="row g-4 align-items-center">
+
+<div class="col-md-5">
+
+<div class="bg-light p-3 rounded-3 mb-2">
+
+<small
+    class="text-muted d-block"
+    data-i18n="estimated_produce"
+>
+    Estimated Produce:
+</small>
+
+<span class="fs-4 fw-bold">
+    50 quintals
+</span>
+
+</div>
+
+
+<div class="d-flex justify-content-between p-2">
+
+<span data-i18n="vijayawada_mandi">
+    Vijayawada Mandi:
+</span>
+
+<span class="fw-bold">
+    ₹2,450 × 50 = ₹1,22,500
+</span>
+
+</div>
+
+
+<div class="d-flex justify-content-between p-2 bg-success-subtle rounded-2">
+
+<span
+    class="text-success fw-bold"
+    data-i18n="tenali_best"
+>
+    Tenali Mandi (Best):
+</span>
+
+<span class="fw-bold text-success">
+    ₹2,520 × 50 = ₹1,26,000
+</span>
+
+</div>
+
+</div>
+
+
+<div class="col-md-7">
+
+<div class="alert alert-success border-0 rounded-3 p-4 mb-0">
+
+<small
+    class="text-uppercase fw-bold text-success d-block mb-1"
+    data-i18n="potential_difference"
+>
+    Potential Net Difference
+</small>
+
+
+<h2 class="display-6 fw-bold text-success mb-2">
+    ₹3,500
+</h2>
+
+
+<p
+    class="fs-6 fw-semibold text-dark mb-2"
+    data-i18n="earn_more"
+>
+    💡 You could potentially earn ₹3,500 more at the higher-price market, before transport and other selling costs.
+</p>
+
+
+<small
+    class="text-muted d-block fst-italic"
+    data-i18n="cost_note"
+>
+    Note: Transport, mandi commission, loading/unloading fees,
+    and quality grading can affect final net earnings.
+</small>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const ctx = document.getElementById("healthHistoryChart");
+
+    if (ctx) {
+
+        new Chart(ctx, {
+
+            type: "line",
+
+            data: {
+
+                labels: [
+                    "Aug 07",
+                    "Aug 09",
+                    "Aug 11"
+                ],
+
+                datasets: [{
+
+                    label: "Crop Health Score",
+
+                    data: [82, 74, 61],
+
+                    borderColor: "#2e7d32",
+
+                    backgroundColor:
+                        "rgba(46,125,50,0.15)",
+
+                    borderWidth: 3,
+
+                    fill: true,
+
+                    tension: 0.3,
+
+                    pointBackgroundColor:
+                        "#2e7d32",
+
+                    pointRadius: 6
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        min: 40,
+
+                        max: 100,
+
+                        ticks: {
+                            stepSize: 10
+                        }
+
+                    }
+
+                },
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+});
+
+
+function previewScanImage(input) {
+
+    if (input.files && input.files[0]) {
+
+        const reader = new FileReader();
+
+        reader.onload = function (e) {
+
+            document.getElementById(
+                "imagePreview"
+            ).src = e.target.result;
+
+            document.getElementById(
+                "imagePreviewContainer"
+            ).classList.remove("d-none");
+
+            document.getElementById(
+                "fileNameLabel"
+            ).innerText = input.files[0].name;
+
+        };
+
+        reader.readAsDataURL(input.files[0]);
+
+    }
+
+}
+
+</script>
+
+{% endblock %}

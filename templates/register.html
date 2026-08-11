@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Register - AgriGuard AI{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card border-0 rounded-4 shadow-sm p-4">
+                <div class="text-center mb-4">
+                    <span class="fs-1">🌾</span>
+                    <h3 class="fw-bold mt-2">Create Farmer Account</h3>
+                    <p class="text-muted">Register your field for AI disease monitoring & climate alerts</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('register') }}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Username</label>
+                            <input type="text" name="username" class="form-control" placeholder="e.g. ramu_farmer" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Full Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Ramu Naidu" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Password</label>
+                            <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Location / District</label>
+                            <input type="text" name="location" class="form-control" value="Vijayawada" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Role</label>
+                            <select name="role" class="form-select">
+                                <option value="farmer" selected>Farmer</option>
+                                <option value="expert">Agronomist / Expert</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Preferred Language</label>
+                            <select name="language" class="form-select">
+                                <option value="te" selected>తెలుగు (Telugu)</option>
+                                <option value="en">English</option>
+                                <option value="hi">हिंदी (Hindi)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 py-3 rounded-pill fw-bold fs-5 shadow-sm mt-4 mb-3">
+                        Complete Registration
+                    </button>
+                </form>
+
+                <div class="text-center">
+                    <p class="text-muted mb-0">Already registered? <a href="{{ url_for('login') }}" class="text-success fw-bold">Sign In</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

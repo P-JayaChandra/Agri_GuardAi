@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}AgriGuard AI - Smart Farmer Livelihood & Climate Resilience Platform{% endblock %}</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    >
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom CSS -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar navbar-expand-lg sticky-top custom-navbar">
+
+    <div class="container">
+
+        <!-- BRAND -->
+
+        <a
+            class="navbar-brand d-flex align-items-center gap-2"
+            href="{{ url_for('dashboard' if session.get('user_id') else 'index') }}"
+        >
+
+            <span class="brand-icon">🌾</span>
+
+            <div class="d-flex flex-column">
+
+                <span class="brand-text">
+                    AgriGuard <span class="brand-accent">AI</span>
+                </span>
+
+                <span class="brand-tagline d-none d-sm-inline">
+                    <span data-i18n="brand_tagline">
+                        From Field Signals to Farming Decisions
+                    </span>
+                </span>
+
+            </div>
+
+        </a>
+
+
+        <!-- MOBILE MENU -->
+
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navMenu"
+        >
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+
+        <!-- NAVIGATION -->
+
+        <div class="collapse navbar-collapse" id="navMenu">
+
+            <ul class="navbar-nav me-auto ms-lg-4 mb-2 mb-lg-0 fw-medium">
+
+                {% if session.get('user_id') %}
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+                        href="{{ url_for('dashboard') }}"
+                    >
+
+                        <i class="fa-solid fa-gauge me-1"></i>
+
+                        <span data-i18n="field_dashboard">
+                            Field Dashboard
+                        </span>
+
+                    </a>
+
+                </li>
+
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link {% if request.endpoint == 'markets_page' %}active{% endif %}"
+                        href="{{ url_for('markets_page') }}"
+                    >
+
+                        <i class="fa-solid fa-chart-line me-1"></i>
+
+                        <span data-i18n="market_prices">
+                            Market Prices
+                        </span>
+
+                    </a>
+
+                </li>
+
+
+                {% if session.get('user_role') == 'expert' %}
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link text-warning fw-bold"
+                        href="{{ url_for('expert_dashboard') }}"
+                    >
+
+                        <i class="fa-solid fa-user-doctor me-1"></i>
+
+                        <span data-i18n="expert_portal">
+                            Expert Portal
+                        </span>
+
+                    </a>
+
+                </li>
+
+                {% endif %}
+
+                {% endif %}
+
+            </ul>
+
+
+            <!-- RIGHT SIDE -->
+
+            <div class="d-flex align-items-center gap-3">
+
+                <!-- LANGUAGE -->
+
+                <div class="dropdown">
+
+                    <button
+                        class="btn btn-outline-light-custom dropdown-toggle px-3 py-2 rounded-pill d-flex align-items-center gap-2"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        id="langSelectorBtn"
+                    >
+
+                        <i class="fa-solid fa-globe text-success"></i>
+
+                        <span id="currentLangLabel">
+                            🌐 తెలుగు
+                        </span>
+
+                    </button>
+
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+
+                        <li>
+                            <button
+                                class="dropdown-item lang-option"
+                                type="button"
+                                data-lang="en"
+                            >
+                                🇬🇧 English
+                            </button>
+                        </li>
+
+                        <li>
+                            <button
+                                class="dropdown-item lang-option"
+                                type="button"
+                                data-lang="te"
+                            >
+                                🇮🇳 తెలుగు
+                            </button>
+                        </li>
+
+                        <li>
+                            <button
+                                class="dropdown-item lang-option"
+                                type="button"
+                                data-lang="hi"
+                            >
+                                🇮🇳 हिंदी
+                            </button>
+                        </li>
+
+                    </ul>
+
+                </div>
+
+
+                <!-- USER -->
+
+                {% if session.get('user_id') %}
+
+                <div class="dropdown">
+
+                    <button
+                        class="btn btn-profile dropdown-toggle rounded-pill d-flex align-items-center gap-2"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                    >
+
+                        <div class="avatar-circle">
+                            👤
+                        </div>
+
+                        <span class="fw-semibold">
+                            {{ session.get('user_name', 'Chandu') }}
+                        </span>
+
+                    </button>
+
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+
+                        <li>
+
+                            <div class="dropdown-header">
+
+                                <span data-i18n="signed_in_as">
+                                    Signed in as
+                                </span>
+
+                                <strong>
+                                    {{ session.get('user_name') }}
+                                </strong>
+
+                                <br>
+
+                                <small class="text-muted">
+
+                                    <span data-i18n="role">
+                                        Role
+                                    </span>:
+
+                                    {{ session.get('user_role', 'Farmer') | capitalize }}
+
+                                </small>
+
+                            </div>
+
+                        </li>
+
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+
+                        <li>
+
+                            <a
+                                class="dropdown-item"
+                                href="{{ url_for('dashboard') }}"
+                            >
+
+                                <i class="fa-solid fa-wheat-awn me-2 text-success"></i>
+
+                                <span data-i18n="my_fields">
+                                    My Fields
+                                </span>
+
+                            </a>
+
+                        </li>
+
+
+                        <li>
+
+                            <a
+                                class="dropdown-item"
+                                href="{{ url_for('expert_dashboard') }}"
+                            >
+
+                                <i class="fa-solid fa-user-shield me-2 text-primary"></i>
+
+                                <span data-i18n="expert_escalation">
+                                    Expert Escalation
+                                </span>
+
+                            </a>
+
+                        </li>
+
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+
+                        <li>
+
+                            <a
+                                class="dropdown-item text-danger"
+                                href="{{ url_for('logout') }}"
+                            >
+
+                                <i class="fa-solid fa-right-from-bracket me-2"></i>
+
+                                <span data-i18n="sign_out">
+                                    Sign Out
+                                </span>
+
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+
+                {% else %}
+
+                <a
+                    href="{{ url_for('login') }}"
+                    class="btn btn-outline-success px-4 rounded-pill"
+                >
+                    <span data-i18n="sign_in">Sign In</span>
+                </a>
+
+                <a
+                    href="{{ url_for('register') }}"
+                    class="btn btn-success px-4 rounded-pill"
+                >
+                    <span data-i18n="register">Register</span>
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<!-- ================= FLASH MESSAGES ================= -->
+
+<div class="container mt-3">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div
+                    class="alert alert-{{ category }} alert-dismissible fade show rounded-3 shadow-sm border-0"
+                    role="alert"
+                >
+
+                    <i class="fa-solid fa-circle-info me-2"></i>
+
+                    {{ message }}
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                    ></button>
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endwith %}
+
+</div>
+
+
+<!-- ================= MAIN CONTENT ================= -->
+
+<main class="py-4">
+
+    {% block content %}{% endblock %}
+
+</main>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="footer mt-auto py-4 bg-white border-top text-center text-muted">
+
+    <div class="container">
+
+        <p class="mb-1 fw-semibold text-dark">
+
+            🌾 AgriGuard AI –
+
+            <span data-i18n="footer_title">
+                Smart Farmer Livelihood & Climate Resilience Platform
+            </span>
+
+        </p>
+
+
+        <p class="small text-secondary mb-0">
+
+            <span data-i18n="footer_description">
+                Empowering Indian farmers with Explainable AI,
+                Climate Signals, Market Intelligence,
+                and Agronomist Escalations.
+            </span>
+
+        </p>
+
+    </div>
+
+</footer>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

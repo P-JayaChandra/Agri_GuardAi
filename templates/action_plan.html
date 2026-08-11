@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Action Plan - AgriGuard AI{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-danger text-white px-3 py-2 rounded-pill fw-bold mb-2">Risk: {{ alert.risk_level }} 🔴 (Confidence: {{ alert.confidence }}%)</span>
+            <h2 class="fw-extrabold text-dark mb-0">{{ alert.title }} &ndash; Action Plan</h2>
+            <p class="text-secondary fs-5 mb-0">"{{ alert.message }}"</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="fa-solid fa-arrow-left me-1"></i> Dashboard
+        </a>
+    </div>
+
+    <!-- Safety Disclaimer Banner -->
+    <div class="alert alert-info border-0 rounded-4 shadow-sm p-3 mb-4 d-flex align-items-center gap-3">
+        <span class="fs-2">🛡️</span>
+        <div>
+            <strong class="d-block text-dark">Agronomic Safety Standard</strong>
+            <small class="text-secondary">AgriGuard AI provides cultural and preventative guidance. Unsafe pesticide chemical dosage recommendations are withheld until verified by a certified human agronomist.</small>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- 3-TIER ACTION TIMELINE -->
+        <div class="col-lg-7">
+            <div class="card border-0 rounded-4 shadow-sm bg-white p-4">
+                <h4 class="fw-bold text-dark mb-4 border-bottom pb-2">
+                    ⚡ Prioritized Action Timeline
+                </h4>
+
+                <!-- IMMEDIATE ACTION -->
+                <div class="timeline-step p-3 mb-3 bg-danger-subtle rounded-3 border-start border-4 border-danger">
+                    <span class="badge bg-danger text-white mb-2">1. IMMEDIATE ACTION (DO NOW)</span>
+                    <ul class="mb-0 ps-3">
+                        {% for act in action_plan.immediate %}
+                            <li class="fw-semibold text-dark py-1">{{ act }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- NEXT 48 HOURS -->
+                <div class="timeline-step p-3 mb-3 bg-warning-subtle rounded-3 border-start border-4 border-warning">
+                    <span class="badge bg-warning text-dark mb-2">2. NEXT 48 HOURS</span>
+                    <ul class="mb-0 ps-3">
+                        {% for act in action_plan.next_48h %}
+                            <li class="fw-semibold text-dark py-1">{{ act }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- NEXT 7 DAYS -->
+                <div class="timeline-step p-3 bg-success-subtle rounded-3 border-start border-4 border-success">
+                    <span class="badge bg-success text-white mb-2">3. NEXT 7 DAYS</span>
+                    <ul class="mb-0 ps-3">
+                        {% for act in action_plan.next_7d %}
+                            <li class="fw-semibold text-dark py-1">{{ act }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- WHY THIS ALERT -->
+        <div class="col-lg-5">
+            <div class="card border-0 rounded-4 shadow-sm bg-white p-4 h-100">
+                <h4 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                    🔍 WHY THIS ALERT?
+                </h4>
+                <p class="text-muted small">AgriGuard AI combined field signals & climate forecasts to detect this pattern:</p>
+
+                <ul class="list-group list-group-flush mb-4">
+                    {% for reason in action_plan.why_this_alert %}
+                        <li class="list-group-item bg-light rounded-3 mb-2 border-0 p-3">
+                            <i class="fa-solid fa-cloud-rain text-primary me-2"></i>
+                            <span class="fw-semibold text-dark">{{ reason }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="bg-light p-3 rounded-3 text-center border mt-auto">
+                    <p class="small text-muted mb-2">Need direct expert validation?</p>
+                    <a href="{{ url_for('expert_dashboard') }}" class="btn btn-dark w-100 rounded-pill py-2 fw-bold">
+                        <i class="fa-solid fa-user-doctor me-1"></i> Connect with Expert
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% block extra_js %}{% endblock %}
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}AI Scan Analysis - AgriGuard AI{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-0">🤖 AI Crop Diagnosis Result</h2>
+            <p class="text-muted mb-0">Scanned on {{ scan.scan_date }} &bull; Field: {{ field.field_name if field else 'Primary Field' }}</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-success rounded-pill fw-semibold">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Low Confidence Warning Alert -->
+    {% if diagnosis.low_confidence_flag or scan.ai_confidence < 60 %}
+        <div class="alert alert-warning border-0 rounded-4 shadow-sm p-4 mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div class="d-flex align-items-start gap-3">
+                <span class="fs-1">⚠️</span>
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">AI Confidence is Low ({{ scan.ai_confidence }}%)</h4>
+                    <p class="mb-0 text-secondary">AI is not fully confident. Expert review recommended to avoid improper chemical application.</p>
+                </div>
+            </div>
+            {% if not expert_req %}
+                <form action="{{ url_for('request_expert_review', scan_id=scan.id) }}" method="POST">
+                    <button type="submit" class="btn btn-warning rounded-pill px-4 py-3 fw-bold text-dark text-nowrap shadow-sm">
+                        [ REQUEST EXPERT REVIEW ]
+                    </button>
+                </form>
+            {% else %}
+                <span class="badge bg-info text-dark px-3 py-2 rounded-pill fs-6">
+                    <i class="fa-solid fa-clock me-1"></i> Expert Review {{ expert_req.status }}
+                </span>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Left: Uploaded Image & Summary Badges -->
+        <div class="col-lg-5">
+            <div class="card border-0 rounded-4 shadow-sm bg-white p-4 text-center">
+                <div class="scan-image-wrapper mb-3 overflow-hidden rounded-3 border">
+                    <img src="{{ url_for('static', filename=scan.image_path) }}" alt="Scanned Crop Leaf" class="img-fluid style-analysis-img" style="max-height: 320px; object-fit: cover; width: 100%;">
+                </div>
+
+                <div class="d-flex justify-content-around bg-light p-3 rounded-3 mb-3">
+                    <div>
+                        <small class="text-muted d-block uppercase fw-bold">Health Score</small>
+                        <span class="fs-2 fw-extrabold text-success">{{ scan.health_score }}/100</span>
+                    </div>
+                    <div class="vr"></div>
+                    <div>
+                        <small class="text-muted d-block uppercase fw-bold">AI Confidence</small>
+                        <span class="fs-2 fw-extrabold text-primary">{{ scan.ai_confidence }}%</span>
+                    </div>
+                </div>
+
+                <div class="text-start bg-light-subtle p-3 rounded-3 border">
+                    <small class="text-muted d-block">Identified Crop:</small>
+                    <span class="fw-bold fs-5 text-dark">🌾 {{ diagnosis.crop_name }} ({{ diagnosis.variety }})</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Detailed AI Breakdown -->
+        <div class="col-lg-7">
+            <div class="card border-0 rounded-4 shadow-sm bg-white p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+                    <div>
+                        <small class="text-uppercase fw-bold text-muted">Detected Diagnosis</small>
+                        <h3 class="fw-extrabold text-danger mb-0 fs-3">{{ scan.issue_name }}</h3>
+                    </div>
+                    <div>
+                        <span class="badge bg-{{ 'danger' if scan.risk_level in ['HIGH', 'CRITICAL'] else 'warning' }} fs-6 px-3 py-2 rounded-pill">
+                            Risk Level: {{ scan.risk_level }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Explainable AI Breakdown Sections -->
+                <div class="explainable-section mb-4">
+                    <h5 class="fw-bold text-dark mb-2">🔍 What We Detected:</h5>
+                    <ul class="list-group list-group-flush mb-3">
+                        {% for reason in diagnosis.explainable_reasons %}
+                            <li class="list-group-item bg-transparent px-0 py-1 text-secondary">
+                                <i class="fa-solid fa-circle-check text-success me-2"></i> {{ reason }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    <h5 class="fw-bold text-dark mb-2">⚠️ Why This Matters:</h5>
+                    <p class="text-secondary bg-light p-3 rounded-3 border-start border-4 border-warning mb-3">
+                        Fungal spores spread rapidly across warm, high-humidity canopies. Unmonitored infections during early tillering can reduce grain yield by up to 25-30%.
+                    </p>
+
+                    <h5 class="fw-bold text-dark mb-2">📋 Recommended Prioritized Actions:</h5>
+                    <div class="bg-success-subtle p-3 rounded-3 border border-success-subtle mb-3">
+                        <ol class="mb-0 ps-3">
+                            {% for act in diagnosis.recommended_actions %}
+                                <li class="py-1 fw-semibold text-dark">{{ act }}</li>
+                            {% endfor %}
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 mt-auto pt-3 border-top">
+                    {% if not expert_req %}
+                        <form action="{{ url_for('request_expert_review', scan_id=scan.id) }}" method="POST" class="me-auto">
+                            <button type="submit" class="btn btn-outline-warning rounded-pill px-4 py-2 fw-bold text-dark">
+                                👨‍🔬 Request Expert Review
+                            </button>
+                        </form>
+                    {% else %}
+                        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-bold">
+                            ✓ Expert Request Submitted
+                        </span>
+                    {% endif %}
+
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-success rounded-pill px-4 py-2 fw-bold">
+                        Return to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
