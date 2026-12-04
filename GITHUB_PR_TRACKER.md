@@ -1,0 +1,8 @@
+# GitHub PR Tracker
+
+| PR # | Branch | Title | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `feat/synthetic-scenario-catalog` | Add synthetic scenario catalog for local demos and load testing | MERGED | Baseline |
+| 2 | `chore/gitignore-pycache-cleanup` | Add .gitignore and remove tracked __pycache__ files | MERGED | Baseline |
+| 3 | `test/unit-tests` | Add unit tests for risk engine and core services | MERGED | Baseline |
+| 4 | `docs/readme` | Add project README documentation | MERGED | Baseline |
