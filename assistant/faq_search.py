@@ -10,9 +10,16 @@ _FAQS: List[Dict[str, str]] = [
 ]
 
 
+_STOP_WORDS = {"how", "what", "does", "the", "and", "for"}
+
+
 def search_faqs(query: str) -> List[Dict[str, str]]:
-    """Return FAQ entries matching any token in `query`."""
-    tokens = {t.strip("?.,!").lower() for t in query.split() if len(t) > 2}
+    """Return FAQ entries matching any non-stopword token in `query`."""
+    tokens = {
+        t.strip("?.,!").lower()
+        for t in query.split()
+        if len(t) > 2 and t.strip("?.,!").lower() not in _STOP_WORDS
+    }
     return [
         faq for faq in _FAQS
         if any(tok in faq["question"].lower() or tok in faq["answer"].lower() for tok in tokens)
