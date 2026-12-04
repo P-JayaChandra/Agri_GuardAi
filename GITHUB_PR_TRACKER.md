@@ -6,3 +6,4 @@
 | 2 | `chore/gitignore-pycache-cleanup` | Add .gitignore and remove tracked __pycache__ files | MERGED | Baseline |
 | 3 | `test/unit-tests` | Add unit tests for risk engine and core services | MERGED | Baseline |
 | 4 | `docs/readme` | Add project README documentation | MERGED | Baseline |
+| 5 | `feat/structured-logging-and-exceptions` | feat(core): add structured logging and domain exceptions | MERGED | 12 tests passing |
