@@ -10,3 +10,4 @@
 | 6 | `feat/config-validation-and-health` | feat(core): add config validation and health-check service | MERGED | 17 tests passing |
 | 7 | `feat/rate-limiter-and-sanitization` | feat(security): add sliding-window rate limiter and input sanitizer | MERGED | 21 tests passing |
 | 8 | `feat/ttl-cache-and-metrics` | feat(core): add thread-safe TTL cache with hit/miss metrics | MERGED | 23 tests passing |
+| 9 | `feat/audit-log-service` | feat(audit): add SQLite-backed audit logging service | MERGED | 24 tests passing |
