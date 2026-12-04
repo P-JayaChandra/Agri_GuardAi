@@ -57,3 +57,53 @@ class MarketService:
             "potential_extra_income": potential_extra,
             "disclaimer": "Actual farmer earnings may vary based on transport costs, loading/unloading fees, mandi commissions, moisture content, and crop quality grade."
         }
+
+    @staticmethod
+    def rank_markets_by_net_profit(
+        crop_name="Rice",
+        produce_quintals=50,
+        transport_rate_per_km_quintal=2.5,
+    ):
+        """Rank regional mandis by net profit after subtracting transportation cost."""
+        if produce_quintals <= 0:
+            raise ValueError("produce_quintals must be positive")
+        if transport_rate_per_km_quintal < 0:
+            raise ValueError("transport_rate_per_km_quintal must be non-negative")
+
+        markets = MarketService.get_market_prices(crop_name)
+        ranked = []
+        for m in markets:
+            price = float(m.get("price_per_quintal", 0))
+            dist = float(m.get("distance_km", 0))
+            gross = round(price * produce_quintals, 2)
+            transport = round(dist * transport_rate_per_km_quintal * produce_quintals, 2)
+            net_profit = round(gross - transport, 2)
+            ranked.append({
+                "market_name": m.get("market_name", "Unknown"),
+                "distance_km": dist,
+                "price_per_quintal": price,
+                "gross_revenue": gross,
+                "transport_cost": transport,
+                "net_profit": net_profit,
+                "trend": m.get("trend", "0%"),
+            })
+        ranked.sort(key=lambda item: item["net_profit"], reverse=True)
+        return ranked
+
+    @staticmethod
+    def analyze_price_volatility(prices):
+        """Compute mean, spread, volatility %, and anomaly flag for historical prices."""
+        if not prices:
+            raise ValueError("prices must not be empty")
+        mean_p = round(sum(prices) / len(prices), 2)
+        min_p = min(prices)
+        max_p = max(prices)
+        spread = max_p - min_p
+        volatility_pct = round((spread / mean_p) * 100.0, 2) if mean_p > 0 else 0.0
+        return {
+            "mean_price": mean_p,
+            "min_price": min_p,
+            "max_price": max_p,
+            "volatility_pct": volatility_pct,
+            "anomaly_detected": volatility_pct > 25.0,
+        }
