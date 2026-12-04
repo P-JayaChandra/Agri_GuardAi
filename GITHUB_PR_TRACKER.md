@@ -8,3 +8,4 @@
 | 4 | `docs/readme` | Add project README documentation | MERGED | Baseline |
 | 5 | `feat/structured-logging-and-exceptions` | feat(core): add structured logging and domain exceptions | MERGED | 12 tests passing |
 | 6 | `feat/config-validation-and-health` | feat(core): add config validation and health-check service | MERGED | 17 tests passing |
+| 7 | `feat/rate-limiter-and-sanitization` | feat(security): add sliding-window rate limiter and input sanitizer | MERGED | 21 tests passing |
