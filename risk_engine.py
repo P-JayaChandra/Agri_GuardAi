@@ -70,8 +70,9 @@ class RiskEngine:
             detected.append("Soil moisture levels remain elevated in Clay Loam terrain")
             why_matters.append("Poor soil drainage retains standing water, increasing root rot susceptibility")
 
-        detected.append(f"Crop is currently in the active '{growth_stage}' growth phase")
-        why_matters.append("Active tillering requires maximum plant vigor; infections can drop final yield by up to 30%")
+        if growth_stage:
+            detected.append(f"Crop is currently in the active '{growth_stage}' growth phase")
+            why_matters.append("Active growth stages require maximum plant vigor; infections can drop final yield by up to 30%")
 
         action.append("Inspect lower stems and leaves daily for brown spots or water-soaked lesions")
         action.append("Avoid unnecessary overhead irrigation; clear field drainage outlets immediately")
@@ -84,3 +85,26 @@ class RiskEngine:
             "what_you_should_do": action,
             "confidence": 87
         }
+
+    @staticmethod
+    def compare_historical_risk(current_score, previous_scores):
+        """Compare current risk score against historical scores for trend analysis."""
+        if not previous_scores:
+            return {"delta": 0, "historical_avg": float(current_score), "trend": "stable"}
+        avg = round(sum(previous_scores) / len(previous_scores), 2)
+        delta = round(current_score - previous_scores[-1], 2)
+        trend = "worsening" if delta > 2 else ("improving" if delta < -2 else "stable")
+        return {"delta": delta, "historical_avg": avg, "trend": trend}
+
+    @staticmethod
+    def predict_short_term_risk(current_score, forecast_rain_mm=0.0, forecast_temp_c=30.0):
+        """Project 48-hour risk score based on forecasted rainfall and temperature."""
+        adjustment = 0.0
+        if forecast_rain_mm >= 50.0:
+            adjustment += 8.0
+        if forecast_temp_c >= 38.0:
+            adjustment += 7.0
+        elif forecast_temp_c <= 10.0:
+            adjustment += 5.0
+        projected = min(100, max(0, int(round(current_score + adjustment))))
+        return {"projected_score_48h": projected, "delta": projected - current_score}
